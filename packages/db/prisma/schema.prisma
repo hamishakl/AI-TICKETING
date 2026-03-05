@@ -1,0 +1,38 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ── PUBLIC SCHEMA (platform-level) ──────────────────────
+
+model Tenant {
+  id          String  @id @default(cuid())
+  slug        String  @unique  // → acme.aiticketing.com
+  name        String
+  schemaName  String  @unique  // → postgres schema name
+  plan        Plan    @default(STARTER)
+  stripeId    String?
+  createdAt   DateTime @default(now())
+  workspaces  Workspace[]
+}
+
+model Workspace {
+  id          String  @id @default(cuid())
+  tenantId    String
+  name        String
+  slug        String
+  color       String  @default("#3b82f6")
+  emailPrefix String? // → support@{emailPrefix}.aiticketing.com
+  createdAt   DateTime @default(now())
+  tenant      Tenant @relation(fields: [tenantId], references: [id])
+}
+
+enum Plan {
+  STARTER
+  PRO
+  ENTERPRISE
+}
